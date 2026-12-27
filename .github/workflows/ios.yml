@@ -1,0 +1,52 @@
+name: Build iOS (no signing)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate platform projects
+        run: flutter create --org com.afghandivar --project-name afghan_divar --platforms=android,ios .
+      - run: rm -rf test
+      - name: Patch Info.plist
+        run: |
+          P=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string برای انتخاب عکس آگهی" $P
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string برای ثبت موقعیت آگهی و نمایش آگهی‌های نزدیک شما" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'افغان دیوار'" $P
+      - name: Download Persian font (Vazirmatn, optional)
+        run: |
+          mkdir -p assets/fonts
+          BASE=https://github.com/rastikerdar/vazirmatn/raw/master/fonts/ttf
+          if curl -fsSL "$BASE/Vazirmatn-Regular.ttf" -o assets/fonts/Vazirmatn-Regular.ttf && curl -fsSL "$BASE/Vazirmatn-Bold.ttf" -o assets/fonts/Vazirmatn-Bold.ttf; then
+            printf '\n  fonts:\n    - family: Vazirmatn\n      fonts:\n        - asset: assets/fonts/Vazirmatn-Regular.ttf\n        - asset: assets/fonts/Vazirmatn-Bold.ttf\n          weight: 700\n' >> pubspec.yaml
+          fi
+      - run: flutter pub get
+      - name: Prepare icons (decode from text)
+        run: |
+          for f in icon icon_bg icon_fg icon_ios; do base64 -d assets/$f.b64 > assets/$f.png; done
+          ls -la assets
+      - name: Generate app icons
+        run: dart run flutter_launcher_icons
+      - name: Build iOS
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          DEFS=""
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            DEFS="--dart-define=SUPABASE_URL=$SUPABASE_URL --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY"
+          fi
+          flutter build ios --release --no-codesign $DEFS
+      - run: cd build/ios/iphoneos && zip -r Runner-app.zip Runner.app
+      - uses: actions/upload-artifact@v6
+        with:
+          name: afghan-divar-ios-unsigned
+          path: build/ios/iphoneos/Runner-app.zip
