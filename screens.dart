@@ -3539,7 +3539,9 @@ class _VersionTapState extends State<VersionTap> {
 }
 
 class AdminPanelPage extends StatefulWidget {
-  const AdminPanelPage({super.key});
+  /// true = برنامه‌ی مدیرِ جدا (بدون نوار بالای اپ)
+  final bool standalone;
+  const AdminPanelPage({super.key, this.standalone = false});
   @override
   State<AdminPanelPage> createState() => _AdminPanelPageState();
 }
@@ -3584,6 +3586,21 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.standalone) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF0C161C),
+        body: SafeArea(
+          child: _err != null
+              ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_err!)))
+              : (_c == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : Stack(children: [
+                      WebViewWidget(controller: _c!),
+                      if (_loading) const Center(child: CircularProgressIndicator()),
+                    ])),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('پنل مدیر')),
       body: _err != null

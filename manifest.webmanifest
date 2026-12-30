@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "پنل مدیریت افغان دیوار",
+  "short_name": "مدیریت دیوار",
+  "description": "پنل مدیر برای نظارت بر آگهی‌ها، پنهان یا حذف آگهی و مسدود کردن شماره",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#06324a",
+  "theme_color": "#0B6E7F",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

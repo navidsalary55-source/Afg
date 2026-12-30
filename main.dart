@@ -6,8 +6,15 @@ import 'store.dart';
 
 const Color kPrimary = Color(0xFF0B6E7F);
 
+/// ساخت «برنامه‌ی مدیر» جدا (فقط پنل): با --dart-define=ADMIN_ONLY=true
+const bool kAdminOnly = bool.fromEnvironment('ADMIN_ONLY');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kAdminOnly) {
+    runApp(const AdminOnlyApp());
+    return;
+  }
   await L.i.load();
   await store.load();
   runApp(const AfghanDivarApp());
@@ -156,6 +163,28 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// برنامه‌ی مدیر: فقط پنل مدیریت، با آیکون جدا روی صفحه‌ی گوشی
+class AdminOnlyApp extends StatelessWidget {
+  const AdminOnlyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'مدیریت افغان دیوار',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        fontFamily: 'Vazirmatn',
+        colorScheme: ColorScheme.fromSeed(seedColor: kPrimary),
+      ),
+      builder: (context, child) =>
+          Directionality(textDirection: TextDirection.rtl, child: child!),
+      home: const AdminPanelPage(standalone: true),
     );
   }
 }
