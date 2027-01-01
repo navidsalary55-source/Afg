@@ -260,7 +260,7 @@ function normPhone(raw) {
 // ───── تم
 function applyTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('ad_theme', t); } catch (e) {} }
 function toggleTheme() { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }
-try { applyTheme(localStorage.getItem('ad_theme') || 'light'); } catch (e) { applyTheme('light'); }
+try { applyTheme(localStorage.getItem('ad_theme') || 'dark'); } catch (e) { applyTheme('dark'); }
 
 // ───── ورود
 const DEFAULT_URL = 'https://vnkncfxycgwqhvrzxbti.supabase.co';
