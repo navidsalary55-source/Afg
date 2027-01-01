@@ -1,0 +1,36 @@
+name: Fix file layout
+
+# یک بار اجرا کن: فایل‌هایی را که اشتباهی در ریشه‌ی ریپازیتوری آپلود شده‌اند به پوشه‌ی درستشان می‌برد.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Move files into their folders
+        run: |
+          mkdir -p lib assets/admin docs
+          for f in *.dart; do if [ -f "$f" ]; then git mv -f "$f" "lib/$f"; fi; done
+          for f in *.b64; do if [ -f "$f" ]; then git mv -f "$f" "assets/$f"; fi; done
+          if [ -f admin.html ]; then git mv -f admin.html assets/admin/admin.html; fi
+          for f in index.html sw.js manifest.webmanifest icon-192.png icon-512.png maskable-512.png apple-touch-icon.png .nojekyll; do
+            if [ -f "$f" ]; then git mv -f "$f" "docs/$f"; fi
+          done
+          git status --short
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            echo "Nothing to move."
+          else
+            git commit -m "Move files into the right folders"
+            git push
+          fi
+          echo "--- files now:"
+          git ls-files | head -60
